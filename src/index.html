@@ -7,7 +7,18 @@
 	<div class="relative max-w-6xl mx-auto px-4 py-24 sm:py-32 lg:py-40 text-center">
 		<h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold uppercase tracking-tight">Masters Basketball<br>Tournaments</h1>
 		<p class="mt-6 text-lg sm:text-xl text-slate-300 font-semibold">Find a tournament. Take part. Relive your youth.</p>
-		<a href="#tournaments" class="inline-block mt-10 bg-brand-500 hover:bg-brand-600 text-white font-bold uppercase tracking-wide rounded-full px-8 py-4 transition-colors">Find a Tournament</a>
+		<div class="mt-10 flex flex-wrap justify-center gap-4">
+			<a href="#tournaments" class="inline-block bg-brand-500 hover:bg-brand-600 text-white font-bold uppercase tracking-wide rounded-full px-8 py-4 transition-colors">Find a Tournament</a>
+			<a href="#tournament-manager" class="inline-block bg-orange-700 hover:bg-orange-800 text-white font-bold uppercase tracking-wide rounded-full px-8 py-4 transition-colors">Run a Tournament?</a>
+		</div>
 	</div>
 </section>
 {% include 'results.html' %}
+<section id="tournament-manager" class="scroll-mt-4 bg-orange-700 text-white">
+	<div class="max-w-6xl mx-auto px-4 py-16 text-center">
+		<p class="text-sm font-bold uppercase tracking-wider text-orange-200">Running a tournament?</p>
+		<h2 class="mt-2 text-3xl sm:text-4xl font-extrabold uppercase tracking-tight">Every fixture, court and result in one place</h2>
+		<p class="mt-4 max-w-2xl mx-auto text-orange-100">Tournament Manager is our free service for Masters basketball tournament organisers. Enter your venues, teams and pools, generate fixtures across courts, and then publish the results as they happen so players and supporters can follow along on their phones.</p>
+		<a href="https://tournamentmanager.org/organisers/" target="_blank" class="inline-block mt-8 bg-white hover:bg-orange-100 text-orange-800 font-bold uppercase tracking-wide rounded-full px-8 py-4 transition-colors">Find out how it works {% include 'icons/external-link.svg' %}</a>
+	</div>
+</section>
