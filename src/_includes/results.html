@@ -6,12 +6,16 @@
 		</div>
 	</div>
 	{%- assign seasons = seasons | map: "season" | uniq -%}
+	{%- capture continentList -%}{%- for tournament in tournaments -%}{{ tournament.continent | strip }}|{%- endfor -%}{%- endcapture -%}
+	{%- assign continents = continentList | split: '|' | uniq | sort -%}
+	{%- capture ageList -%}{%- for tournament in tournaments -%}{%- for competition in tournament.competitions -%}{{ competition.ageOver }}|{%- endfor -%}{%- endfor -%}{%- endcapture -%}
+	{%- assign ages = ageList | split: '|' | uniq | sort -%}
 	<div class="max-w-6xl mx-auto px-4 py-12">
 		<div class="flex flex-wrap items-center justify-between gap-4">
 			<h2 class="w-full text-center sm:w-auto sm:text-left text-2xl sm:text-3xl font-extrabold text-slate-900">Upcoming Tournaments</h2>
 			<nav class="flex flex-wrap justify-center gap-3 w-full sm:w-auto" aria-label="Seasons">
 				{% for season in seasons %}
-					<a href="#{{ season }}" class="rounded-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-lg sm:text-xl px-6 py-3 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition">{{ season }}</a>
+					<a href="#{{ season }}" data-season-link="{{ season }}" class="rounded-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-lg sm:text-xl px-6 py-3 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition">{{ season }}</a>
 				{% endfor %}
 			</nav>
 		</div>
@@ -19,76 +23,119 @@
 			<p class="text-slate-700 font-medium">Know of a tournament we haven't listed?</p>
 			<a href="/tournament-suggestion/" class="inline-block mt-3 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-full px-6 py-2.5 transition-colors">Let us know if we've missed one!</a>
 		</div>
+		<form id="filters" class="mt-6 bg-white rounded-xl border border-slate-200 shadow-sm p-5" aria-labelledby="filters-heading" hidden>
+			<h3 id="filters-heading" class="text-lg font-extrabold text-slate-900 mb-4">Filter tournaments</h3>
+			<div class="grid gap-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
+				<label class="block">
+					<span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Continent</span>
+					<select name="continent" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200">
+						<option value="">All continents</option>
+						{%- for continent in continents -%}
+							{%- if continent != '' %}
+								<option value="{{ continent }}">{{ continent }}</option>
+							{%- endif -%}
+						{%- endfor %}
+					</select>
+				</label>
+				<label class="block">
+					<span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Gender</span>
+					<select name="gender" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200">
+						<option value="">Men and women</option>
+						<option value="Men">Men</option>
+						<option value="Women">Women</option>
+					</select>
+				</label>
+				<label class="block">
+					<span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Age group</span>
+					<select name="age" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200">
+						<option value="">All ages</option>
+						{%- for age in ages -%}
+							{%- if age != '' %}
+								<option value="{{ age }}">{{ age }} and over</option>
+							{%- endif -%}
+						{%- endfor %}
+					</select>
+				</label>
+				<button type="reset" class="rounded-full border-2 border-brand-500 text-brand-600 hover:bg-brand-500 hover:text-white font-bold px-6 py-2 transition-colors">Clear</button>
+			</div>
+			<p id="filter-count" class="mt-4 text-sm font-semibold text-slate-500" aria-live="polite"></p>
+		</form>
+		<div id="filter-empty" class="mt-12 text-center text-slate-600" hidden>
+			<p class="text-lg font-semibold">No tournaments match those filters.</p>
+			<button type="button" id="filter-clear" class="mt-3 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-full px-6 py-2.5 transition-colors">Clear filters</button>
+		</div>
 		{%- for season in seasons -%}
-			<h2 id="{{ season }}" class="scroll-mt-8 mt-12 mb-6 text-2xl font-extrabold text-slate-900 border-b-2 border-brand-500 pb-2">{{ season }}</h2>
-			{%- assign tournamentsInSeason = tournaments | where: 'year', season -%}
-			{%- for tournament in tournamentsInSeason -%}
-				<article id="{{ tournament.name | slugify }}" class="scroll-mt-8 mb-6 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-					<div class="bg-brand-600 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-						<h3 class="text-lg sm:text-xl font-bold">
-							<a href="/#{{ tournament.name | slugify }}" class="text-brand-200 hover:text-white transition-colors">{% include 'icons/link.svg' %}<span class="sr-only">Link to {{ tournament.name }}</span></a>
-							<a href="{{ tournament.website }}" target="_blank" class="hover:text-brand-100 transition-colors">{{ tournament.name }} {% include 'icons/external-link.svg' %}</a>
-						</h3>
-						<a href="/tournament-update/{{ tournament.name | slugify }}" class="text-sm font-semibold text-brand-100 hover:text-white transition-colors">Suggest an Update</a>
-					</div>
-					<div class="px-6 py-5 grid gap-6 sm:grid-cols-3">
-						<div class="wrap-anywhere">
-							<h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Details</h4>
-							<p class="mb-1"><strong>When:</strong> {{ tournament.dateStart }} to {{ tournament.dateEnd }}</p>
-							<p class="mb-1"><strong>Contact:</strong> <a href="mailto:{{ tournament.emailAddress }}?subject=Enquiry via MastersBasketballTournaments.com" class="text-brand-600 hover:text-brand-500 underline">{%- if tournament.contact == '' -%}{{ tournament.emailAddress }}{% else %}{{ tournament.contact }}{% endif %}</a></p>
-							<div class="mt-2 flex gap-3 text-slate-500">
-								{%- if tournament.twitter != '' %}
-									<a href="{{ tournament.twitter }}" target="_blank" class="hover:text-brand-600 transition-colors">{% include 'icons/twitter.svg' %}<span class="sr-only">X</span></a>
-								{%- endif %}
-								{%- if tournament.facebook != '' %}
-									<a href="{{ tournament.facebook }}" target="_blank" class="hover:text-brand-600 transition-colors">{% include 'icons/facebook.svg' %}<span class="sr-only">Facebook</span></a>
-								{%- endif %}
-								{%- if tournament.instagram != '' %}
-									<a href="{{ tournament.instagram }}" target="_blank" class="hover:text-brand-600 transition-colors">{% include 'icons/instagram.svg' %}<span class="sr-only">Instagram</span></a>
-								{%- endif %}
-								{%- if tournament.tiktok != blank %}
-									<a href="{{ tournament.tiktok }}" target="_blank" class="hover:text-brand-600 transition-colors">{% include 'icons/tiktok.svg' %}<span class="sr-only">TikTok</span></a>
-								{%- endif %}
-							</div>
+			<div data-season="{{ season }}">
+				<h2 id="{{ season }}" class="scroll-mt-8 mt-12 mb-6 text-2xl font-extrabold text-slate-900 border-b-2 border-brand-500 pb-2">{{ season }}</h2>
+				{%- assign tournamentsInSeason = tournaments | where: 'year', season -%}
+				{%- for tournament in tournamentsInSeason -%}
+					<article id="{{ tournament.name | slugify }}" data-continent="{{ tournament.continent | strip }}" data-competitions="{% for competition in tournament.competitions %}{{ competition.gender }}-{{ competition.ageOver }} {% endfor %}" class="scroll-mt-8 mb-6 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+						<div class="bg-brand-600 text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+							<h3 class="text-lg sm:text-xl font-bold">
+								<a href="/#{{ tournament.name | slugify }}" class="text-brand-200 hover:text-white transition-colors">{% include 'icons/link.svg' %}<span class="sr-only">Link to {{ tournament.name }}</span></a>
+								<a href="{{ tournament.website }}" target="_blank" class="hover:text-brand-100 transition-colors">{{ tournament.name }} {% include 'icons/external-link.svg' %}</a>
+							</h3>
+							<a href="/tournament-update/{{ tournament.name | slugify }}" class="text-sm font-semibold text-brand-100 hover:text-white transition-colors">Suggest an Update</a>
 						</div>
-						<div class="wrap-anywhere sm:justify-self-center">
-							<h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Location</h4>
-							<p class="mb-1"><strong>City:</strong> {{ tournament.location }}</p>
-							<p class="mb-1"><strong>Country:</strong> {{ tournament.country }}</p>
-							<p class="mb-1"><strong>Continent:</strong> {{ tournament.continent }}</p>
-						</div>
-						{%- if tournament.competitions.size > 0 -%}
-							<div class="sm:justify-self-end">
-								<h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Competitions</h4>
-								<div class="grid grid-cols-[auto_auto] justify-start gap-x-6 gap-y-4">
-									<div>
-										{%- assign competitions = tournament.competitions | where: 'gender', 'Men' | sort: 'ageOver' -%}
-										{%- if competitions.size > 0 -%}
-											<h5 class="font-bold text-slate-700 mb-1">Men</h5>
-											<ul class="text-slate-600">
-												{%- for competition in competitions -%}
-													<li class="whitespace-nowrap before:content-['•'] before:mr-1">{{ competition.ageOver }} and over</li>
-												{% endfor %}
-											</ul>
-										{% endif %}
-									</div>
-									<div>
-										{%- assign competitions = tournament.competitions | where: 'gender', 'Women' | sort: 'ageOver' -%}
-										{%- if competitions.size > 0 -%}
-											<h5 class="font-bold text-slate-700 mb-1">Women</h5>
-											<ul class="text-slate-600">
-												{%- for competition in competitions -%}
-													<li class="whitespace-nowrap before:content-['•'] before:mr-1">{{ competition.ageOver }} and over</li>
-												{% endfor %}
-											</ul>
-										{% endif %}
-									</div>
+						<div class="px-6 py-5 grid gap-6 sm:grid-cols-3">
+							<div class="wrap-anywhere">
+								<h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Details</h4>
+								<p class="mb-1"><strong>When:</strong> {{ tournament.dateStart }} to {{ tournament.dateEnd }}</p>
+								<p class="mb-1"><strong>Contact:</strong> <a href="mailto:{{ tournament.emailAddress }}?subject=Enquiry via MastersBasketballTournaments.com" class="text-brand-600 hover:text-brand-500 underline">{%- if tournament.contact == '' -%}{{ tournament.emailAddress }}{% else %}{{ tournament.contact }}{% endif %}</a></p>
+								<div class="mt-2 flex gap-3 text-slate-500">
+									{%- if tournament.twitter != '' %}
+										<a href="{{ tournament.twitter }}" target="_blank" class="hover:text-brand-600 transition-colors">{% include 'icons/twitter.svg' %}<span class="sr-only">X</span></a>
+									{%- endif %}
+									{%- if tournament.facebook != '' %}
+										<a href="{{ tournament.facebook }}" target="_blank" class="hover:text-brand-600 transition-colors">{% include 'icons/facebook.svg' %}<span class="sr-only">Facebook</span></a>
+									{%- endif %}
+									{%- if tournament.instagram != '' %}
+										<a href="{{ tournament.instagram }}" target="_blank" class="hover:text-brand-600 transition-colors">{% include 'icons/instagram.svg' %}<span class="sr-only">Instagram</span></a>
+									{%- endif %}
+									{%- if tournament.tiktok != blank %}
+										<a href="{{ tournament.tiktok }}" target="_blank" class="hover:text-brand-600 transition-colors">{% include 'icons/tiktok.svg' %}<span class="sr-only">TikTok</span></a>
+									{%- endif %}
 								</div>
 							</div>
-						{% endif %}
-					</div>
-				</article>
-			{% endfor %}
+							<div class="wrap-anywhere sm:justify-self-center">
+								<h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Location</h4>
+								<p class="mb-1"><strong>City:</strong> {{ tournament.location }}</p>
+								<p class="mb-1"><strong>Country:</strong> {{ tournament.country }}</p>
+								<p class="mb-1"><strong>Continent:</strong> {{ tournament.continent | strip }}</p>
+							</div>
+							{%- if tournament.competitions.size > 0 -%}
+								<div class="sm:justify-self-end">
+									<h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Competitions</h4>
+									<div class="grid grid-cols-[auto_auto] justify-start gap-x-6 gap-y-4">
+										<div>
+											{%- assign competitions = tournament.competitions | where: 'gender', 'Men' | sort: 'ageOver' -%}
+											{%- if competitions.size > 0 -%}
+												<h5 class="font-bold text-slate-700 mb-1">Men</h5>
+												<ul class="text-slate-600">
+													{%- for competition in competitions -%}
+														<li class="whitespace-nowrap before:content-['•'] before:mr-1">{{ competition.ageOver }} and over</li>
+													{% endfor %}
+												</ul>
+											{% endif %}
+										</div>
+										<div>
+											{%- assign competitions = tournament.competitions | where: 'gender', 'Women' | sort: 'ageOver' -%}
+											{%- if competitions.size > 0 -%}
+												<h5 class="font-bold text-slate-700 mb-1">Women</h5>
+												<ul class="text-slate-600">
+													{%- for competition in competitions -%}
+														<li class="whitespace-nowrap before:content-['•'] before:mr-1">{{ competition.ageOver }} and over</li>
+													{% endfor %}
+												</ul>
+											{% endif %}
+										</div>
+									</div>
+								</div>
+							{% endif %}
+						</div>
+					</article>
+				{% endfor %}
+			</div>
 		{% endfor %}
 	</div>
 </section>
